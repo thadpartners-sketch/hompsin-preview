@@ -1274,7 +1274,8 @@ var FORM={URL:'https://thad.co.kr/submit',SOURCE:'hompsin'};
     fd.append('memo',(memo?memo+'\n\n':'')+'(접수 페이지: '+location.origin+location.pathname+')');
     fetch(FORM.URL,{method:'POST',mode:'no-cors',body:fd}).then(function(){
       m.className='msg ok';m.textContent='신청을 보냈습니다. 확인 후 연락드리겠습니다. 연락이 늦어지면 카카오톡 채널로 알려 주세요.';
-      window.dataLayer.push({event:'generate_lead',brand:'홈피신',form:'apply'});
+      // no-cors 라 서버 접수 여부를 알 수 없다. 접수 전환(generate_lead)이 아니라 '전송 시도'로만 기록한다.
+      window.dataLayer.push({event:'lead_submit_attempt',brand:'홈피신',form:'apply'});
     }).catch(function(){sent=false;b.disabled=false;m.className='msg err';m.textContent='전송에 실패했습니다. 잠시 뒤 다시 시도해 주세요.'});
   });
 })();
