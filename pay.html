@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>결제하기 | 홈피신</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/pay.css">
+<script src="assets/pay-config.js"></script>
+<script src="https://js.tosspayments.com/v2/standard"></script>
+</head>
+<body>
+<header class="hd"><a class="logo" href="./"><b>홈피신<i></i></b><small>by THAD</small></a></header>
+<main>
+  <h1>요금제 결제</h1>
+  <p class="lead">이번 결제는 고르신 요금제의 첫 달 이용료입니다. 다음 달 결제 방법은 오픈 전에 따로 안내드립니다. 환불 기준은 <a href="refund.html">환불 정책</a>에 있습니다.</p>
+  <p class="test" id="testNote" hidden>테스트 결제 화면입니다. 실제로 돈이 나가지 않습니다.</p>
+
+  <div id="ready" hidden>
+    <section class="card">
+      <h2>요금제</h2>
+      <div class="plans" id="plans" role="radiogroup" aria-label="요금제"></div>
+      <p class="note" id="planNote"></p>
+      <p class="note">모두 부가세 포함 금액입니다. 제작비는 0원이고, 도메인 비용은 따로입니다.</p>
+    </section>
+
+    <section class="card">
+      <h2>신청하시는 분</h2>
+      <label class="fld"><span>이름</span><input id="cName" type="text" autocomplete="name" maxlength="40"></label>
+      <label class="fld"><span>연락처</span><input id="cTel" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="숫자만"></label>
+      <label class="fld"><span>업종과 가게 이름 (선택)</span><input id="cBiz" type="text" maxlength="80" placeholder="예: 필라테스, 미용실"></label>
+      <label class="agree"><input type="checkbox" id="cAgree"><span>개인정보 수집·이용에 동의합니다. 이름·연락처·가게 이름을 홈페이지 제작 안내와 결제 확인에 쓰며, 계약이 끝난 뒤 3년(법이 더 길게 정하면 그 기간) 보관합니다. <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></span></label>
+    </section>
+
+    <section class="card">
+      <h2>결제 수단</h2>
+      <div id="payment-method"></div>
+      <div id="agreement"></div>
+      <div class="total"><span>결제 금액</span><b id="amt">-</b></div>
+      <button class="btn" id="payBtn" type="button" disabled>결제하기</button>
+      <p class="msg" id="payMsg" role="status"></p>
+    </section>
+  </div>
+
+  <section class="card" id="notReady" hidden>
+    <h2>카드 결제 준비 중</h2>
+    <p>지금은 상담 신청으로 받고 있습니다. 남겨 주시면 곧 연락드리겠습니다.</p>
+    <a class="btn" href="./#contact">무료 시안 신청하기</a>
+  </section>
+
+  <p class="alt">결제 전에 먼저 이야기해 보고 싶으시면 <a href="./#contact">무료 시안 상담 신청</a></p>
+</main>
+<footer class="ft">
+  <p><b>티에이치애드(THAD)</b> · 대표 전준혁 · 사업자등록번호 325-17-02720 · 통신판매업 신고번호 <i class="tbd">[확인 필요]</i></p>
+  <p>주소 <i class="tbd">[확인 필요]</i> · 고객센터 <i class="tbd">[확인 필요]</i> · thad@thad.co.kr</p>
+  <p class="lg"><a href="terms.html">이용약관</a><a href="refund.html">환불 정책</a><a href="privacy.html"><b>개인정보처리방침</b></a></p>
+</footer>
+
+<script>
+(function(){
+  var P=window.HPS_PAY,$=function(id){return document.getElementById(id)};
+  if(!P||!P.on()||typeof TossPayments!=='function'){$('notReady').hidden=false;return}
+  $('ready').hidden=false;
+  if(P.isTest())$('testNote').hidden=false;
+
+  var q=new URLSearchParams(location.search),plan=P.PLANS[q.get('plan')]?q.get('plan'):'basic';
+  var won=function(n){return n.toLocaleString('ko-KR')+'원'};
+  var box=$('plans'),btn=$('payBtn'),msg=$('payMsg');
+  var ready=false,busy=false; // ready: 위젯이 그려짐, busy: 금액을 바꾸는 중
+  Object.keys(P.PLANS).forEach(function(k){
+    var p=P.PLANS[k],l=document.createElement('label');
+    l.innerHTML='<input type="radio" name="plan"><span><b></b><em></em><small></small></span>';
+    var r=l.querySelector('input');r.value=k;r.checked=(k===plan);
+    l.querySelector('b').textContent=p.name;l.querySelector('em').textContent='월 '+won(p.amount);l.querySelector('small').textContent=p.desc||'';
+    box.appendChild(l);
+  });
+
+  var widgets=TossPayments(P.CLIENT_KEY).widgets({customerKey:TossPayments.ANONYMOUS});
+  function show(){
+    var p=P.PLANS[plan];$('amt').textContent=won(p.amount);btn.textContent=won(p.amount)+' 결제하기';
+    $('planNote').textContent=p.note?p.name+': '+p.note+'.':'';$('planNote').hidden=!p.note;
+  }
+  function lock(on){busy=on;btn.disabled=on||!ready;box.querySelectorAll('input').forEach(function(i){i.disabled=on})}
+  function check(k){var r=box.querySelector('input[value="'+k+'"]');if(r)r.checked=true}
+
+  (async function(){
+    lock(true);
+    try{
+      await widgets.setAmount({currency:'KRW',value:P.PLANS[plan].amount});
+      await Promise.all([
+        widgets.renderPaymentMethods({selector:'#payment-method',variantKey:'DEFAULT'}),
+        widgets.renderAgreement({selector:'#agreement',variantKey:'AGREEMENT'})
+      ]);
+      ready=true;show();
+    }catch(e){msg.className='msg err';msg.textContent='결제 화면을 불러오지 못했습니다. 잠시 뒤 다시 시도하시거나 상담 신청을 남겨 주세요.'}
+    lock(false);
+  })();
+
+  // 요금제를 바꾸면 위젯 금액을 먼저 바꾸고, 끝날 때까지 결제 버튼과 요금제 선택을 잠근다. 실패하면 이전 요금제로 되돌린다.
+  box.addEventListener('change',async function(ev){
+    if(!ev.target||ev.target.name!=='plan'||!ready)return;
+    var next=ev.target.value,prev=plan;
+    if(busy||next===prev){check(prev);return}
+    lock(true);msg.textContent='';
+    try{
+      await widgets.setAmount({currency:'KRW',value:P.PLANS[next].amount});
+      plan=next;show();
+      history.replaceState(null,'','?plan='+plan+(q.get('paytest')?'&paytest=1':''));
+    }catch(e){
+      check(prev);msg.className='msg err';msg.textContent='요금제를 바꾸지 못했습니다. 다시 시도해 주세요.';
+    }
+    lock(false);
+  });
+
+  btn.addEventListener('click',async function(){
+    if(busy||!ready)return;
+    msg.className='msg err';
+    var name=$('cName').value.trim(),tel=$('cTel').value.replace(/[^0-9]/g,''),biz=$('cBiz').value.trim();
+    if(!name){msg.textContent='이름을 입력해 주세요.';$('cName').focus();return}
+    if(tel.length<9||tel.length>11){msg.textContent='연락처를 숫자 9~11자리로 입력해 주세요.';$('cTel').focus();return}
+    if(!$('cAgree').checked){msg.textContent='개인정보 수집·이용에 동의해 주세요.';return}
+    msg.textContent='';
+    var p=P.PLANS[plan],rnd=(window.crypto&&crypto.getRandomValues)?Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(6)),function(b){return('0'+b.toString(16)).slice(-2)}).join(''):String(Math.random()).slice(2,14);
+    var orderId='hps-'+plan+'-'+Date.now()+'-'+rnd;
+    // 간편결제 앱으로 넘어갔다 오면 탭이 바뀔 수 있어 sessionStorage 대신 localStorage 에 둔다(성공 화면에서 지움).
+    try{localStorage.setItem('hps_order',JSON.stringify({orderId:orderId,plan:plan,amount:p.amount,name:name,tel:tel,biz:biz,ts:Date.now()}))}catch(e){}
+    (window.dataLayer=window.dataLayer||[]).push({event:'begin_checkout',brand:'홈피신',plan:plan,value:p.amount,currency:'KRW'});
+    lock(true);
+    try{
+      await widgets.requestPayment({
+        orderId:orderId,
+        orderName:'홈피신 '+p.name+' 첫 달 이용료',
+        successUrl:new URL('success.html',location.href).href,
+        failUrl:new URL('fail.html',location.href).href,
+        customerName:name,
+        customerMobilePhone:tel
+      });
+    }catch(e){msg.textContent=(e&&e.message)?e.message:'결제를 시작하지 못했습니다.'}
+    lock(false);
+  });
+})();
+</script>
+</body>
+</html>

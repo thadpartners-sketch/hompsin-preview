@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>결제가 끝나지 않았습니다 | 홈피신</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="assets/pay.css">
+<script src="assets/pay-config.js"></script>
+</head>
+<body>
+<header class="hd"><a class="logo" href="./"><b>홈피신<i></i></b><small>by THAD</small></a></header>
+<main>
+  <h1>결제가 끝나지 않았습니다</h1>
+  <p class="lead">결제를 취소하셨거나 중간에 문제가 생겼습니다.</p>
+  <section class="card">
+    <dl class="rows"><dt>사유</dt><dd id="msg">-</dd><dt>코드</dt><dd id="code">-</dd><dt>주문번호</dt><dd id="oid">-</dd></dl>
+  </section>
+  <a class="btn" id="retry" href="pay.html">다시 결제하기</a>
+  <a class="btn line" href="./#contact">상담 신청으로 남기기</a>
+</main>
+<footer class="ft">
+  <p><b>티에이치애드(THAD)</b> · 대표 전준혁 · 사업자등록번호 325-17-02720 · 통신판매업 신고번호 <i class="tbd">[확인 필요]</i></p>
+  <p>주소 <i class="tbd">[확인 필요]</i> · 고객센터 <i class="tbd">[확인 필요]</i> · thad@thad.co.kr</p>
+  <p class="lg"><a href="terms.html">이용약관</a><a href="refund.html">환불 정책</a><a href="privacy.html"><b>개인정보처리방침</b></a></p>
+</footer>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search),oid=q.get('orderId')||'';
+  document.getElementById('msg').textContent=(q.get('message')||'알 수 없음').slice(0,200);
+  document.getElementById('code').textContent=(q.get('code')||'-').slice(0,60);
+  document.getElementById('oid').textContent=oid?oid.slice(0,64):'-';
+  var plan=window.HPS_PAY&&HPS_PAY.planOf(oid);
+  if(plan)document.getElementById('retry').href='pay.html?plan='+plan;
+})();
+</script>
+</body>
+</html>
