@@ -54,7 +54,7 @@
   //    hps_done 은 승인 서버가 ok 를 돌려준 뒤에만 남긴다(주소 값만으로는 남기지 않음). 이 기기 기록일 뿐이라 문구도 그렇게 쓴다.
   var doneKey='hps_done_'+orderId,prev=get(doneKey);
   if(prev&&prev.state==='paid'){
-    say('이 기기에서 이미 확인된 결제입니다','승인 서버가 승인한 주문입니다. 다시 결제하지 않으셔도 됩니다.');
+    say('이 기기에 승인 기록이 있는 주문입니다','전에 이 기기에서 승인 결과를 받은 기록입니다. 지금 상태를 다시 조회하지는 않았습니다. 다시 결제하지 마시고, 확인이 필요하시면 주문번호와 함께 알려 주세요.');
     return;
   }
   var o=get('hps_order');if(!o||o.orderId!==orderId)o={};
